@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>alert('INDEV')</script>
 <script async src="https://cse.google.com/cse.js?cx=8514acfc8a1394c69"></script>
 <style>
 :root {
@@ -17,6 +16,7 @@
   --card-line: rgba(168, 85, 247, 0.22);
   --text: #f3e8ff;
   --soft: rgba(233, 213, 255, .7);
+  --link: #d8b4fe;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -27,9 +27,15 @@ html, body {
   background: radial-gradient(ellipse at 50% -10%, #3b1a6b 0%, #12061f 45%, #05010a 100%);
   background-attachment: fixed;
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
-a, a:visited { color: #d8b4fe; text-decoration: none; }
-a:hover { color: #fff; text-shadow: 0 0 12px var(--glow); }
+a, a:visited, a:hover, a:active, a:focus {
+  color: var(--link) !important;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+a:focus-visible { box-shadow: 0 0 0 3px rgba(168,85,247,.45); border-radius: 6px; }
 button, input { font-family: var(--font); }
 .hidden { display: none !important; }
 
@@ -45,11 +51,7 @@ button, input { font-family: var(--font); }
   color: transparent;
 }
 .lead { color: var(--soft); margin: 0 0 22px; line-height: 1.5; }
-.form {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-}
+.form { display: flex; gap: 10px; margin-bottom: 20px; }
 .input {
   flex: 1;
   min-width: 0;
@@ -121,15 +123,23 @@ button, input { font-family: var(--font); }
   transition: box-shadow .25s ease;
 }
 .copy:hover { box-shadow: 0 0 16px var(--glow); }
+
 .powered {
   margin-top: 26px;
   text-align: center;
   color: var(--soft);
   font-size: 14px;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.powered a { font-weight: 700; color: #e9d5ff; }
+.powered a {
+  font-weight: 700;
+  color: #e9d5ff !important;
+  transition: text-shadow .25s ease, color .25s ease;
+}
+.powered a:hover { color: #fff !important; text-shadow: 0 0 12px var(--glow); }
 
-.embed-wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 24px; }
+.embed-wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 18px; }
 .embed-form { display: flex; gap: 8px; margin-bottom: 14px; }
 .embed-form .input { height: 44px; font-size: 15px; }
 .embed-form .btn { height: 44px; padding: 0 18px; font-size: 14px; }
@@ -151,10 +161,11 @@ button, input { font-family: var(--font); }
 .gsc-result .gs-title, .gsc-result .gs-title a { color: #c4b5fd !important; text-decoration: none !important; }
 .gsc-result .gs-title a b, .gsc-result .gs-title b { color: #f0abfc !important; }
 .gsc-result .gs-visibleUrl, .gsc-result .gs-snippet { color: rgba(233,213,255,.78) !important; }
-.gsc-result a:not(.gs-title a) { color: #d8b4fe !important; }
+.gsc-result a:not(.gs-title a) { color: var(--link) !important; }
 .gsc-cursor-box { text-align: center !important; border-top: 1px solid var(--card-line) !important; }
 .gsc-cursor-page { color: #c4b5fd !important; }
 .gsc-cursor-page:hover, .gsc-cursor-current-page { color: #fff !important; background: linear-gradient(135deg,#7c3aed,#c026d3) !important; }
+.gsc-cursor-next-page { color: #fff !important; }
 </style>
 </head>
 <body>
@@ -190,6 +201,9 @@ button, input { font-family: var(--font); }
     <button class="btn" type="submit">search</button>
   </form>
   <div class="gcse-searchresults-only" data-gname="main"></div>
+  <div class="powered">
+    powered by <a href="https://codedroider.github.io/codesearch/new" target="_blank" rel="noopener noreferrer">codesearch 3.0</a>
+  </div>
 </div>
 
 <script>
@@ -244,9 +258,7 @@ button, input { font-family: var(--font); }
       if (!v) return;
       frame.src = 'apinew.html?search&q=' + encodeURIComponent(v);
     });
-    if (START) {
-      q.value = START;
-    }
+    if (START) q.value = START;
     document.getElementById('copyBtn').addEventListener('click', () => {
       const text = document.getElementById('snippet').textContent;
       const btn = document.getElementById('copyBtn');
