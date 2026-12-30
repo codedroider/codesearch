@@ -1,5 +1,7 @@
 # codesearch
 
-fast and lightweight search-bar. (now updated!)
+fast and lightweight search-bar. (just now updated!)
 
-new.html is indev
+apinew.html is indev
+
+this project using my <a href="http://github.com/codedroider/cors">CORS proxy</a>
