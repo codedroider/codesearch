@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codesearch 3.0 — embed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script async src="https://cse.google.com/cse.js?cx=8514acfc8a1394c69"></script>
+<style>
+:root {
+  --font: 'Google Sans Flex', 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --glow: rgba(168, 85, 247, 0.55);
+  --card: rgba(24, 10, 44, 0.6);
+  --card-line: rgba(168, 85, 247, 0.22);
+  --text: #f3e8ff;
+  --soft: rgba(233, 213, 255, .7);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font);
+  color: var(--text);
+  background: radial-gradient(ellipse at 50% -10%, #3b1a6b 0%, #12061f 45%, #05010a 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+a, a:visited { color: #d8b4fe; text-decoration: none; }
+a:hover { color: #fff; text-shadow: 0 0 12px var(--glow); }
+button, input { font-family: var(--font); }
+.hidden { display: none !important; }
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 40px; }
+.demo-title {
+  margin: 0 0 6px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  background: linear-gradient(90deg, #c4a1ff, #a855f7, #e879f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lead { color: var(--soft); margin: 0 0 22px; line-height: 1.5; }
+.form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(168,85,247,.45);
+  background: rgba(20,8,36,.65);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+  box-shadow: 0 0 22px rgba(124,58,237,.25);
+}
+.input:focus { border-color: #c084fc; box-shadow: 0 0 0 4px rgba(168,85,247,.25), 0 0 34px rgba(168,85,247,.5); }
+.btn {
+  height: 50px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(168,85,247,.5);
+  transition: transform .2s ease, box-shadow .3s ease;
+}
+.btn:hover { transform: scale(1.04); box-shadow: 0 0 36px rgba(232,121,249,.7); }
+
+.frame {
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--card-line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 28px rgba(124,58,237,.2);
+}
+.box {
+  margin-top: 26px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+}
+.box h2 { margin: 0 0 10px; font-size: 16px; color: #c4a1ff; letter-spacing: .4px; }
+.code {
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(10,4,20,.8);
+  border: 1px solid var(--card-line);
+  color: #f5d0fe;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: all;
+}
+.copy {
+  margin-top: 10px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(232,121,249,.5);
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: box-shadow .25s ease;
+}
+.copy:hover { box-shadow: 0 0 16px var(--glow); }
+.powered {
+  margin-top: 26px;
+  text-align: center;
+  color: var(--soft);
+  font-size: 14px;
+}
+.powered a { font-weight: 700; color: #e9d5ff; }
+
+.embed-wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 24px; }
+.embed-form { display: flex; gap: 8px; margin-bottom: 14px; }
+.embed-form .input { height: 44px; font-size: 15px; }
+.embed-form .btn { height: 44px; padding: 0 18px; font-size: 14px; }
+.gcse-searchresults-only { width: 100%; }
+.gsc-control-cse { background: transparent !important; border: 0 !important; padding: 0 !important; }
+.gsc-control-cse, .gsc-control-cse * { font-family: var(--font) !important; }
+.gsc-results-wrapper-visible, .gsc-resultsbox-visible, .gsc-wrapper, .gsc-results {
+  background: transparent !important; color: var(--text) !important; width: 100% !important;
+}
+.gsc-tabsArea { background: transparent !important; border-bottom: 1px solid var(--card-line) !important; margin: 4px 0 18px !important; text-align: center; }
+.gsc-tabHeader { background: transparent !important; border: 0 !important; color: rgba(233,213,255,.65) !important; }
+.gsc-tabHeader.gsc-tabhActive { color: #fff !important; border-bottom: 3px solid #a855f7 !important; }
+.gsc-webResult, .gsc-webResult.gsc-result, .gsc-imageResult, .gsc-result-container, .gsc-result-info-container {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; margin: 0 0 14px !important; padding: 0 !important;
+}
+.gs-webResult.gs-result {
+  background: var(--card) !important; border: 1px solid var(--card-line) !important; border-radius: 14px !important; padding: 14px 16px !important;
+}
+.gsc-result .gs-title, .gsc-result .gs-title a { color: #c4b5fd !important; text-decoration: none !important; }
+.gsc-result .gs-title a b, .gsc-result .gs-title b { color: #f0abfc !important; }
+.gsc-result .gs-visibleUrl, .gsc-result .gs-snippet { color: rgba(233,213,255,.78) !important; }
+.gsc-result a:not(.gs-title a) { color: #d8b4fe !important; }
+.gsc-cursor-box { text-align: center !important; border-top: 1px solid var(--card-line) !important; }
+.gsc-cursor-page { color: #c4b5fd !important; }
+.gsc-cursor-page:hover, .gsc-cursor-current-page { color: #fff !important; background: linear-gradient(135deg,#7c3aed,#c026d3) !important; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="demo">
+  <h1 class="demo-title">codesearch API</h1>
+  <p class="lead">Embed codesearch on your own site with a single iframe. The embed shows search results only: no AI, so visitors of other sites do not use the AI limit.</p>
+
+  <form class="form" id="demoForm" autocomplete="off">
+    <input class="input" id="demoQ" type="text" placeholder="Try a search…" aria-label="Query">
+    <button class="btn" type="submit">search</button>
+  </form>
+
+  <iframe class="frame" id="demoFrame" src="apinew.html?search&q=codesearch" title="codesearch embed"></iframe>
+
+  <div class="box">
+    <h2>code to embed</h2>
+    <pre class="code" id="snippet">&lt;iframe src="https://codedroider.github.io/codesearch/apinew.html?search&amp;q=hello"
+  width="100%" height="560"
+  style="border:0;border-radius:18px"
+  title="codesearch"&gt;&lt;/iframe&gt;</pre>
+    <button class="copy" type="button" id="copyBtn">copy code</button>
+  </div>
+
+  <div class="powered">
+    powered by <a href="https://codedroider.github.io/codesearch/new" target="_blank" rel="noopener noreferrer">codesearch 3.0</a>
+  </div>
+</div>
+
+<div class="embed-wrap hidden" id="embed">
+  <form class="embed-form" id="embedForm" autocomplete="off">
+    <input class="input" id="embedQ" type="text" placeholder="Search…" aria-label="Query">
+    <button class="btn" type="submit">search</button>
+  </form>
+  <div class="gcse-searchresults-only" data-gname="main"></div>
+</div>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const EMBED = params.has('search');
+  const START = (params.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+
+  if (EMBED) {
+    document.getElementById('demo').classList.add('hidden');
+    document.getElementById('embed').classList.remove('hidden');
+    const input = document.getElementById('embedQ');
+    input.value = START;
+
+    function runCse(q) {
+      let tries = 0;
+      const t = setInterval(() => {
+        tries++;
+        const e = window.google && google.search && google.search.cse && google.search.cse.element &&
+          google.search.cse.element.getElement('main');
+        if (e) { clearInterval(t); e.execute(q); }
+        else if (tries > 60) clearInterval(t);
+      }, 300);
+    }
+
+    document.getElementById('embedForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = input.value.trim().slice(0, 200);
+      if (!q) return;
+      const u = new URL(location.href);
+      u.searchParams.set('q', q);
+      history.replaceState(null, '', u.pathname + u.search);
+      runCse(q);
+    });
+
+    if (START) runCse(START);
+
+    function clean() {
+      document.querySelectorAll('.gcsc-find-more-on-google-root, .gcsc-find-more-on-google, .gcsc-branding, [class*="gcsc-find-more"], .gsc-cursor, .gsc-cursor-box')
+        .forEach(n => n.remove());
+    }
+    clean();
+    new MutationObserver(clean).observe(document.body, { childList: true, subtree: true });
+    setInterval(clean, 800);
+  } else {
+    const form = document.getElementById('demoForm');
+    const q = document.getElementById('demoQ');
+    const frame = document.getElementById('demoFrame');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = q.value.replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (!v) return;
+      frame.src = 'apinew.html?search&q=' + encodeURIComponent(v);
+    });
+    if (START) {
+      q.value = START;
+    }
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const text = document.getElementById('snippet').textContent;
+      const btn = document.getElementById('copyBtn');
+      const done = () => { btn.textContent = 'copied'; setTimeout(() => { btn.textContent = 'copy code'; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
+      else done();
+    });
+  }
+})();
+</script>
+</body>
+</html>
