@@ -821,18 +821,22 @@ h1.logo {
       back: 'Назад', oldVersion: 'старая версия', ai: 'ии', codecat: 'codecat1',
       continueChat: 'продолжить чат', send: 'Отправить', copy: 'Копировать', copied: 'Скопировано', download: 'Скачать',
       thinking: 'Думаю…', searching: 'Ищу: ', limit: 'Лимит: {n} ответов в час. Попробуйте примерно через {m} мин.',
-      failed: 'Ошибка запроса: ', empty: 'Пустой ответ.', counter: 'осталось {l} из {n}',
+      failed: 'Ошибка запроса: ', netErr: 'Произошла ошибка, попробуйте включить обход/VPN.', empty: 'Пустой ответ.', counter: 'осталось {l} из {n}',
       chatEmpty: 'Задайте вопрос codecat1', sup1: 'Поддержать через ЮMoney', sup2: 'и через Boosty',
-      link1: 'создать ссылку-перенаправление', link2: 'автор', link4: 'добавить на свой сайт'
+      link1: 'создать ссылку-перенаправление', link2: 'автор', link4: 'добавить на свой сайт',
+      lvTitle: 'Перейти на старую версию?', lvText: 'Старая версия по-прежнему доступна. Вернуться сюда можно в любой момент.',
+      lvAlways: 'я всегда хочу пользоваться старой версией', lvNo: 'Нет, остаться', lvYes: 'Да, перейти'
     },
     en: {
       searchBtn: 'Search', placeholder: 'Search…', chatPlaceholder: 'Ask anything…',
       back: 'Back', oldVersion: 'back to old version', ai: 'ai', codecat: 'codecat1',
       continueChat: 'continue chat', send: 'Send', copy: 'Copy', copied: 'Copied', download: 'Download',
       thinking: 'Thinking…', searching: 'Searching: ', limit: 'Limit: {n} AI answers per hour. Try again in about {m} min.',
-      failed: 'Request failed: ', empty: 'Empty answer.', counter: '{l} of {n} left this hour',
+      failed: 'Request failed: ', netErr: 'An error occurred, try enabling a bypass/VPN.', empty: 'Empty answer.', counter: '{l} of {n} left this hour',
       chatEmpty: 'Ask codecat1 anything', sup1: 'Support me via YooMoney', sup2: 'and via Boosty',
-      link1: 'create redirect link', link2: 'author', link4: 'add to your website'
+      link1: 'create redirect link', link2: 'author', link4: 'add to your website',
+      lvTitle: 'Switch to the old version?', lvText: 'The old version is still available. You can come back to this one at any time.',
+      lvAlways: 'i like to use old version always', lvNo: 'No, stay here', lvYes: 'Yes, go'
     }
   };
 
@@ -871,10 +875,18 @@ h1.logo {
   function consume() {
     const st = limitState();
     if (st.left <= 0) return { ok: false, mins: Math.max(1, Math.ceil(st.resetIn / 60000)) };
-    st.s.push(Date.now());
+    const ts = Date.now();
+    st.s.push(ts);
     saveStamps(st.s);
     refreshCounters();
-    return { ok: true };
+    return { ok: true, ts };
+  }
+  function refund(ts) {
+    saveStamps(stamps().filter(t => t !== ts));
+    refreshCounters();
+  }
+  function isNetErr(e) {
+    return e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(String(e && e.message));
   }
   function refreshCounters() {
     const txt = tx('counter', { l: limitState().left, n: LIMIT });
@@ -1190,7 +1202,12 @@ h1.logo {
       });
       chatHistory.push({ role: 'assistant', content: reply });
     } catch (e) {
-      chatHistory.push({ role: 'assistant', content: tx('failed') + e.message });
+      if (isNetErr(e)) {
+        refund(c.ts);
+        chatHistory.push({ role: 'assistant', content: tx('netErr') });
+      } else {
+        chatHistory.push({ role: 'assistant', content: tx('failed') + e.message });
+      }
     }
     renderChatLog();
   }
@@ -1219,7 +1236,12 @@ h1.logo {
       fillAnswer(body, text);
       $('aiFooter').classList.remove('hidden');
     } catch (e) {
-      body.textContent = tx('failed') + e.message;
+      if (isNetErr(e)) {
+        refund(c.ts);
+        body.textContent = tx('netErr');
+      } else {
+        body.textContent = tx('failed') + e.message;
+      }
     } finally {
       body.classList.remove('loading');
       $('aiStatus').textContent = '';
@@ -1236,14 +1258,19 @@ h1.logo {
     ov.className = 'lv-overlay';
     ov.innerHTML =
       '<div class="lv-dialog" role="dialog" aria-modal="true">' +
-      '<h2>Switch to the old version?</h2>' +
-      '<p>The old version is still available. You can come back to this one at any time.</p>' +
-      '<label class="lv-check"><input type="checkbox" class="lv-always"> <span>i like to use old version always</span></label>' +
+      '<h2></h2>' +
+      '<p></p>' +
+      '<label class="lv-check"><input type="checkbox" class="lv-always"> <span></span></label>' +
       '<div class="lv-actions">' +
-      '<button class="lv-btn lv-no" type="button">No, stay here</button>' +
-      '<button class="lv-btn lv-yes" type="button">Yes, go</button>' +
+      '<button class="lv-btn lv-no" type="button"></button>' +
+      '<button class="lv-btn lv-yes" type="button"></button>' +
       '</div></div>';
     document.body.appendChild(ov);
+    ov.querySelector('h2').textContent = tx('lvTitle');
+    ov.querySelector('p').textContent = tx('lvText');
+    ov.querySelector('.lv-check span').textContent = tx('lvAlways');
+    ov.querySelector('.lv-no').textContent = tx('lvNo');
+    ov.querySelector('.lv-yes').textContent = tx('lvYes');
     ov.querySelector('.lv-no').onclick = () => ov.remove();
     ov.querySelector('.lv-yes').onclick = () => {
       if (ov.querySelector('.lv-always').checked) {
@@ -1367,6 +1394,29 @@ h1.logo {
   }
 
   setLang(lang);
+
+  const URL_PARAMS = new URLSearchParams(location.search);
+  const URL_Q = (URL_PARAMS.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const URL_PAGE = (URL_PARAMS.get('page') || 'web').toLowerCase();
+  const URL_AI = URL_PARAMS.has('aimode');
+
+  function pickImageTab(tries) {
+    const t = setInterval(() => {
+      const tabs = [...document.querySelectorAll('#resultsBox .gsc-tabHeader')];
+      const tab = tabs.find(x => /image|картин/i.test(x.textContent));
+      if (tab) { clearInterval(t); tab.click(); }
+      else if (--tries <= 0) clearInterval(t);
+    }, 300);
+  }
+
+  if (URL_AI) {
+    showChat([]);
+    if (URL_Q) sendChat(URL_Q);
+  } else if (URL_Q) {
+    $('queryInput').value = URL_Q;
+    $('searchForm').requestSubmit();
+    if (URL_PAGE === 'image') pickImageTab(60);
+  }
 })();
 </script>
 </body>
