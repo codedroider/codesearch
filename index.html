@@ -138,7 +138,7 @@ body.cs3-has-banner { padding-top: 66px; }
 </style>
 <script>
 (function () {
-  const NEW_URL = 'https://codedroider.github.io/codesearch/new';
+  const TARGET_URL = 'https://codedroider.github.io/codesearch/new' + location.search + location.hash;
   const AN = 'cs_always_new';
   const AO = 'cs_always_old';
   const SKIP = 'cs_skip_redirect';
@@ -157,7 +157,7 @@ body.cs3-has-banner { padding-top: 66px; }
   } catch {}
 
   if (skip || alwaysOld) return;
-  if (alwaysNew) { location.replace(NEW_URL); return; }
+  if (alwaysNew) { location.replace(TARGET_URL); return; }
 
   function savePref(always) {
     try {
@@ -174,7 +174,7 @@ body.cs3-has-banner { padding-top: 66px; }
     label.innerHTML = '<input type="checkbox"> <span>always open new version</span>';
     const go = document.createElement('a');
     go.className = 'cs3-go';
-    go.href = NEW_URL;
+    go.href = TARGET_URL;
     go.textContent = 'Try it now';
     go.addEventListener('click', () => savePref(label.querySelector('input').checked));
     const x = document.createElement('button');
@@ -206,7 +206,7 @@ body.cs3-has-banner { padding-top: 66px; }
     document.body.appendChild(ov);
     ov.querySelector('.cs3-yes').onclick = () => {
       savePref(ov.querySelector('.cs3-always').checked);
-      location.href = NEW_URL;
+      location.href = TARGET_URL;
     };
     ov.querySelector('.cs3-no').onclick = () => {
       try { localStorage.setItem(DECLINE, String(Date.now() + WEEK)); } catch {}
