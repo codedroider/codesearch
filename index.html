@@ -2,6 +2,228 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
+.cs3-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 52px 12px 18px;
+  background: linear-gradient(90deg, #5b21b6, #7c3aed, #c026d3);
+  color: #fff;
+  font-family: 'Google Sans Flex', 'Roboto', Arial, sans-serif;
+  font-size: 15px;
+  box-shadow: 0 6px 30px rgba(168, 85, 247, .55);
+  animation: cs3Slide .6s cubic-bezier(.2,.8,.2,1) both;
+}
+.cs3-banner b { font-weight: 700; }
+.cs3-banner .cs3-go {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b21b6 !important;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 18px rgba(255,255,255,.6);
+  transition: transform .2s ease, box-shadow .3s ease;
+}
+.cs3-banner .cs3-go:hover { transform: scale(1.05); box-shadow: 0 0 28px rgba(255,255,255,.9); }
+.cs3-banner .cs3-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  opacity: .95;
+}
+.cs3-banner .cs3-check input { accent-color: #fff; width: 15px; height: 15px; cursor: pointer; }
+.cs3-banner .cs3-x {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  opacity: .85;
+}
+.cs3-banner .cs3-x:hover { opacity: 1; }
+@keyframes cs3Slide { from { transform: translateY(-100%); } to { transform: none; } }
+body.cs3-has-banner { padding-top: 66px; }
+
+.cs3-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 1, 10, .65);
+  backdrop-filter: blur(6px);
+  animation: cs3Fade .3s ease both;
+  font-family: 'Google Sans Flex', 'Roboto', Arial, sans-serif;
+}
+.cs3-dialog {
+  width: min(92vw, 420px);
+  padding: 28px 26px 22px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% -20%, #3b1a6b, #12061f 70%);
+  border: 1px solid rgba(168, 85, 247, .45);
+  box-shadow: 0 0 40px rgba(168, 85, 247, .5);
+  color: #f3e8ff;
+  text-align: center;
+  animation: cs3Pop .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.cs3-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  background: linear-gradient(90deg, #c4a1ff, #e879f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cs3-dialog p {
+  margin: 0 0 16px;
+  color: rgba(233, 213, 255, .85);
+  line-height: 1.5;
+  font-size: 15px;
+}
+.cs3-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: rgba(233, 213, 255, .9);
+  cursor: pointer;
+}
+.cs3-check input { accent-color: #a855f7; width: 16px; height: 16px; cursor: pointer; }
+.cs3-actions { display: flex; gap: 12px; justify-content: center; }
+.cs3-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .3s ease;
+  font-family: inherit;
+}
+.cs3-btn:hover { transform: scale(1.04); }
+.cs3-yes {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  box-shadow: 0 0 22px rgba(168, 85, 247, .6);
+}
+.cs3-yes:hover { box-shadow: 0 0 36px rgba(232, 121, 249, .85); }
+.cs3-no {
+  color: #e9d5ff;
+  background: transparent;
+  border: 1px solid rgba(232, 121, 249, .5);
+}
+.cs3-no:hover { box-shadow: 0 0 16px rgba(232, 121, 249, .5); }
+@keyframes cs3Fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cs3Pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+</style>
+<script>
+(function () {
+  const NEW_URL = 'https://codedroider.github.io/codesearch/new';
+  const AN = 'cs_always_new';
+  const AO = 'cs_always_old';
+  const SKIP = 'cs_skip_redirect';
+  const DECLINE = 'cs3_declined_until';
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+  let skip = false;
+  try {
+    skip = sessionStorage.getItem(SKIP) === '1';
+    sessionStorage.removeItem(SKIP);
+  } catch {}
+  let alwaysOld = false, alwaysNew = false;
+  try {
+    alwaysOld = localStorage.getItem(AO) === '1';
+    alwaysNew = localStorage.getItem(AN) === '1';
+  } catch {}
+
+  if (skip || alwaysOld) return;
+  if (alwaysNew) { location.replace(NEW_URL); return; }
+
+  function savePref(always) {
+    try {
+      if (always) { localStorage.setItem(AN, '1'); localStorage.removeItem(AO); }
+    } catch {}
+  }
+
+  function banner() {
+    const b = document.createElement('div');
+    b.className = 'cs3-banner';
+    b.innerHTML = '<span>✨ <b>codesearch 3.0 is here!</b> CodeCat1 AI, search inside AI, code blocks with copy and download.</span>';
+    const label = document.createElement('label');
+    label.className = 'cs3-check';
+    label.innerHTML = '<input type="checkbox"> <span>always open new version</span>';
+    const go = document.createElement('a');
+    go.className = 'cs3-go';
+    go.href = NEW_URL;
+    go.textContent = 'Try it now';
+    go.addEventListener('click', () => savePref(label.querySelector('input').checked));
+    const x = document.createElement('button');
+    x.className = 'cs3-x';
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.textContent = '×';
+    x.onclick = () => { b.remove(); document.body.classList.remove('cs3-has-banner'); };
+    b.append(label, go, x);
+    document.body.prepend(b);
+    document.body.classList.add('cs3-has-banner');
+  }
+
+  function dialog() {
+    let until = 0;
+    try { until = Number(localStorage.getItem(DECLINE) || 0); } catch {}
+    if (Date.now() < until) return;
+    const ov = document.createElement('div');
+    ov.className = 'cs3-overlay';
+    ov.innerHTML =
+      '<div class="cs3-dialog" role="dialog" aria-modal="true" aria-labelledby="cs3Title">' +
+      '<h2 id="cs3Title">Try the new version?</h2>' +
+      '<p>codesearch 3.0 is out: a new design, CodeCat1 AI in search and in chat, and code blocks you can copy or download.</p>' +
+      '<label class="cs3-check"><input type="checkbox" class="cs3-always"> <span>always open new version</span></label>' +
+      '<div class="cs3-actions">' +
+      '<button class="cs3-btn cs3-no" type="button">No, thanks</button>' +
+      '<button class="cs3-btn cs3-yes" type="button">Yes, open</button>' +
+      '</div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('.cs3-yes').onclick = () => {
+      savePref(ov.querySelector('.cs3-always').checked);
+      location.href = NEW_URL;
+    };
+    ov.querySelector('.cs3-no').onclick = () => {
+      try { localStorage.setItem(DECLINE, String(Date.now() + WEEK)); } catch {}
+      ov.remove();
+    };
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  }
+
+  function start() {
+    banner();
+    setTimeout(dialog, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<style>
   body {
     background-color: #dae0e5;
   }
