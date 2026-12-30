@@ -1,235 +1,1373 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>codesearch 3.0</title>
-    <style>
-        :root {
-            --bg-main: #ffffff;
-            --bg-code: #f6f8fa;
-            --border-muted: #d0d7de;
-            --border-active: #0969da;
-            --text-primary: #24292f;
-            --text-secondary: #57606a;
-            --text-link: #0969da;
-            --btn-bg: #24292f;
-            --btn-text: #ffffff;
-            --danger-bg: #ffebe9;
-            --danger-border: rgba(207, 34, 46, 0.15);
-            --danger-text: #cf222e;
-            --font-mono: ui-monospace, SFMono-Regular, SF Pro Mono, Menlo, Monaco, Consolas, monospace;
-            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>codesearch 3.0</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="search" type="application/opensearchdescription+xml" title="codesearch" href="/opensearch.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script async src="https://cse.google.com/cse.js?cx=8514acfc8a1394c69"></script>
+<style>
+:root {
+  --font: 'Google Sans Flex', 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --violet-300: #c4a1ff;
+  --glow: rgba(168, 85, 247, 0.55);
+  --card: rgba(24, 10, 44, 0.6);
+  --card-line: rgba(168, 85, 247, 0.22);
+  --text: #f3e8ff;
+  --soft: rgba(233, 213, 255, .7);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font);
+  color: var(--text);
+  background: radial-gradient(ellipse at 50% -10%, #3b1a6b 0%, #12061f 45%, #05010a 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+a, a:visited, a:hover, a:active {
+  color: #d8b4fe !important;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea { font-family: var(--font); }
+button, a, .gsc-tabHeader, .gsc-cursor-page, .links a, .counter, .ai-head, .chat-title,
+.donate-btn, .code-btn, .btn-main, .btn-ghost, .pill, .lv-btn {
+  text-transform: lowercase;
+}
+button, .pill, .topbar, .links, .brand, .ai-head, .chat-head, .code-bar, .gsc-tabsArea,
+.ai-card, .chat-log, .bubble, .answer, .code-wrap, .code-pre, .counter {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+::selection { background: rgba(168, 85, 247, .45); color: #fff; }
+.hidden { display: none !important; }
+.ic { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.ic-sm { width: 14px; height: 14px; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+body::before, body::after {
+  content: "";
+  position: fixed;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: .35;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before { background: #7c3aed; top: -180px; left: -160px; animation: drift1 16s ease-in-out infinite alternate; }
+body::after { background: #c026d3; bottom: -200px; right: -180px; animation: drift2 20s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(120px, 80px) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-100px, -60px) scale(1.1); } }
 
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            font-family: var(--font-sans);
-            line-height: 1.6;
-            padding: 3rem 1.5rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
+.fireflies { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.firefly {
+  position: absolute;
+  border-radius: 50%;
+  background: #f5d0fe;
+  box-shadow: 0 0 10px 3px rgba(232, 121, 249, .7), 0 0 22px 6px rgba(168, 85, 247, .35);
+  animation: drift linear infinite, glimmer ease-in-out infinite;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(var(--dx), var(--dy)); }
+  50% { transform: translate(calc(var(--dx) * -.6), calc(var(--dy) * .8)); }
+  75% { transform: translate(calc(var(--dx) * .4), calc(var(--dy) * -.7)); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes glimmer { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
 
-        .container {
-            width: 100%;
-            max-width: 850px;
-        }
+.wrap {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 40px;
+  text-align: center;
+}
 
-        header {
-            margin-bottom: 2.5rem;
-            border-bottom: 1px solid var(--border-muted);
-            padding-bottom: 1rem;
-        }
+.topbar {
+  width: min(94vw, 720px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  animation: rise .6s ease both;
+}
+.top-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--card-line);
+  background: rgba(20, 8, 36, .6);
+  color: var(--soft);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+.pill:hover { color: #fff; box-shadow: 0 0 14px var(--glow); }
+.pill.active {
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  box-shadow: 0 0 16px rgba(168,85,247,.55);
+  border-color: transparent;
+}
+.pill-ai { color: #fff; border-color: rgba(232,121,249,.5); }
 
-        header h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            font-family: var(--font-mono);
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+.view-search { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.brand {
+  margin-top: 26px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  animation: rise .9s cubic-bezier(.2,.8,.2,1) both;
+}
+h1.logo {
+  margin: 0;
+  font-size: clamp(44px, 9vw, 84px);
+  font-weight: 700;
+  letter-spacing: -2px;
+  background: linear-gradient(90deg, #c4a1ff, #a855f7, #e879f9, #c4a1ff);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite, glowPulse 3s ease-in-out infinite;
+}
+.version {
+  font-size: 18px;
+  color: var(--violet-300);
+  opacity: .85;
+  text-shadow: 0 0 14px var(--glow);
+}
+@keyframes shimmer { to { background-position: -300% 0; } }
+@keyframes glowPulse {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(168,85,247,.7)) drop-shadow(0 0 26px rgba(232,121,249,.4)); }
+  50% { filter: drop-shadow(0 0 22px rgba(232,121,249,.95)) drop-shadow(0 0 54px rgba(168,85,247,.7)); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
-        header h1 span {
-            font-size: 0.85rem;
-            font-weight: 400;
-            background-color: var(--bg-code);
-            border: 1px solid var(--border-muted);
-            padding: 0.1rem 0.4rem;
-            border-radius: 4px;
-            color: var(--text-secondary);
-        }
+.search-form {
+  width: min(92vw, 640px);
+  margin-top: 30px;
+  display: flex;
+  gap: 10px;
+  animation: fadeUp .8s cubic-bezier(.2,.8,.2,1) .25s both;
+}
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 85, 247, .45);
+  background: rgba(20, 8, 36, .65);
+  color: var(--text);
+  font-size: 18px;
+  outline: none;
+  box-shadow: 0 0 22px rgba(124, 58, 237, .25), inset 0 0 12px rgba(168,85,247,.08);
+  transition: box-shadow .35s ease, border-color .35s ease;
+}
+.search-input::placeholder { color: rgba(243,232,255,.45); }
+.search-input:focus {
+  border-color: #c084fc;
+  box-shadow: 0 0 0 4px rgba(168,85,247,.25), 0 0 40px rgba(168,85,247,.55);
+}
+.btn-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(168,85,247,.5);
+  transition: transform .2s ease, box-shadow .3s ease, filter .3s ease;
+}
+.btn-main:hover { transform: scale(1.04); box-shadow: 0 0 40px rgba(232,121,249,.75); filter: brightness(1.12); }
+.btn-main:active { transform: scale(.97); }
 
-        .search-area {
-            display: flex;
-            gap: 0.75rem;
-            margin-bottom: 2rem;
-        }
+.ai-card, .results-box, .chat-view {
+  width: min(94vw, 680px);
+  margin: 26px auto 0;
+  animation: fadeUp .5s ease both;
+}
+.ai-card {
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  box-shadow: 0 0 28px rgba(124,58,237,.25);
+  text-align: left;
+}
+.ai-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: .6px;
+  color: var(--violet-300);
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px var(--glow);
+}
+.counter {
+  font-size: 12px;
+  letter-spacing: .3px;
+  color: rgba(233,213,255,.6);
+  text-shadow: none;
+  white-space: nowrap;
+}
+.ai-status { font-size: 13px; color: rgba(233,213,255,.6); min-height: 16px; margin-bottom: 6px; }
+.ai-footer { display: flex; justify-content: flex-end; margin-top: 14px; }
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(232,121,249,.5);
+  background: rgba(124,58,237,.2);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(168,85,247,.35);
+  transition: all .25s ease;
+}
+.btn-ghost:hover { box-shadow: 0 0 26px rgba(232,121,249,.6); transform: translateY(-1px); }
 
-        .search-input {
-            flex: 1;
-            background-color: var(--bg-main);
-            border: 1px solid var(--border-muted);
-            border-radius: 6px;
-            color: var(--text-primary);
-            font-family: var(--font-mono);
-            font-size: 0.95rem;
-            padding: 0.6rem 0.8rem;
-            outline: none;
-        }
+.answer { line-height: 1.6; font-size: 16px; color: var(--text); word-wrap: break-word; }
+.answer.loading { color: rgba(233,213,255,.6); animation: pulseText 1.4s ease-in-out infinite; }
+@keyframes pulseText { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+.answer p { margin: 0 0 10px; }
+.answer h1 { font-size: 26px; margin: 14px 0 8px; color: #e9d5ff; }
+.answer h2 { font-size: 22px; margin: 12px 0 6px; color: #e9d5ff; }
+.answer h3 { font-size: 18px; margin: 10px 0 4px; color: #e9d5ff; }
+.answer ul, .answer ol { margin: 6px 0 10px 20px; padding: 0; }
+.answer li { margin: 3px 0; }
+.answer b, .answer strong { color: #fff; }
+.answer img { max-width: 100%; border-radius: 16px; display: block; margin: 8px 0; }
+.answer table { border-collapse: collapse; margin: 8px 0; max-width: 100%; display: block; overflow-x: auto; }
+.answer th, .answer td { border: 1px solid var(--card-line); padding: 6px 10px; }
+.answer code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 14px;
+  background: rgba(124,58,237,.22);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.answer blockquote {
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-left: 3px solid #a855f7;
+  color: rgba(233,213,255,.8);
+}
 
-        .search-input:focus {
-            border-color: var(--border-active);
-            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
-        }
+.code-wrap {
+  margin: 12px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  background: rgba(10, 4, 20, .75);
+  box-shadow: 0 0 16px rgba(124,58,237,.18);
+}
+.code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(124,58,237,.25);
+  font-size: 12px;
+  color: var(--violet-300);
+}
+.code-btns { display: flex; gap: 6px; }
+.code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(232,121,249,.4);
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.code-btn:hover { background: rgba(168,85,247,.4); box-shadow: 0 0 10px var(--glow); }
+.code-pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #f5d0fe;
+  text-align: left;
+  white-space: pre;
+}
 
-        .search-button {
-            background-color: var(--btn-bg);
-            color: var(--btn-text);
-            border: 1px solid transparent;
-            border-radius: 6px;
-            padding: 0.6rem 1.5rem;
-            font-family: var(--font-sans);
-            font-size: 0.95rem;
-            font-weight: 500;
-            cursor: pointer;
-        }
+.results-box { display: none; }
+.results-box.show { display: block; }
+.gcse-searchresults-only { width: 100%; }
+#aiSearchHost {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 680px;
+  height: 900px;
+  opacity: 0;
+  pointer-events: none;
+}
+.gsc-control-cse, .gsc-control-cse * { font-family: var(--font) !important; }
+.gsc-control-cse {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.gsc-results-wrapper-visible,
+.gsc-results-wrapper-invisible,
+.gsc-resultsbox-visible,
+.gsc-resultsRoot,
+.gsc-wrapper,
+.gsc-results,
+.gsc-results-wrapper-overlay {
+  background: transparent !important;
+  color: var(--text) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.gsc-results-wrapper-visible { padding-top: 6px !important; }
+.gsc-results-wrapper-visible::before,
+.gsc-results-wrapper-visible::after,
+.gsc-resultsbox-visible::before,
+.gsc-resultsbox-visible::after,
+.gsc-results hr,
+.gsc-results-wrapper-visible hr { display: none !important; }
+.gsc-resultsbox-visible { border: 0 !important; }
 
-        .search-button:hover {
-            opacity: 0.9;
-        }
+.gsc-tabsArea {
+  background: transparent !important;
+  border-bottom: 1px solid var(--card-line) !important;
+  margin: 6px 0 26px !important;
+  padding-bottom: 6px !important;
+  text-align: center;
+}
+.gsc-tabHeader {
+  background: transparent !important;
+  border: 0 !important;
+  color: rgba(233,213,255,.65) !important;
+  font-size: 15px !important;
+  padding: 10px 18px !important;
+  transition: color .25s ease, text-shadow .25s ease;
+}
+.gsc-tabHeader:hover { color: #fff !important; }
+.gsc-tabHeader.gsc-tabhActive {
+  color: #fff !important;
+  border-bottom: 3px solid #a855f7 !important;
+  text-shadow: 0 0 12px var(--glow);
+}
+.gsc-tabHeader.gsc-tabhInactive { background: transparent !important; }
 
-        .status-message {
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 1.5rem;
-            display: none;
-        }
+.gsc-webResult,
+.gsc-webResult.gsc-result,
+.gsc-imageResult,
+.gsc-table-result,
+.gsc-result-container,
+.gsc-result-info-container {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  margin: 0 0 16px !important;
+  padding: 0 !important;
+}
+.gs-webResult.gs-result,
+.gs-imageResult.gs-result {
+  background: var(--card) !important;
+  border: 1px solid var(--card-line) !important;
+  border-radius: 14px !important;
+  padding: 16px 18px !important;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 18px rgba(124,58,237,.12);
+  transition: transform .25s ease, box-shadow .3s ease, border-color .3s ease;
+  animation: fadeUp .5s ease both;
+}
+.gs-webResult.gs-result:hover {
+  transform: translateY(-2px);
+  border-color: rgba(192,132,252,.6) !important;
+  box-shadow: 0 0 28px rgba(168,85,247,.35);
+}
+.gsc-result .gs-title, .gsc-result .gs-title a {
+  color: #c4b5fd !important;
+  text-decoration: none !important;
+}
+.gsc-result .gs-title a b, .gsc-result .gs-title b {
+  color: #f0abfc !important;
+  font-weight: 700 !important;
+}
+.gsc-result .gs-title a:hover { color: #f0abfc !important; text-shadow: 0 0 10px var(--glow); }
+.gsc-result .gs-visibleUrl, .gsc-result .gs-url, .gsc-result .gs-visibleUrl-short,
+.gsc-result .gs-snippet, .gsc-result .gs-bidi-start-align {
+  color: rgba(233,213,255,.78) !important;
+}
+.gsc-result .gs-snippet b { color: #f5d0fe !important; }
+.gsc-result .gs-richsnippet-attribution, .gsc-table-result { color: rgba(233,213,255,.6) !important; }
 
-        .results-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
+.gsc-cursor-page {
+  color: #c4b5fd !important;
+  border-radius: 8px;
+  transition: all .2s ease;
+}
+.gsc-result-info, .gcsc-branding-text, .gsc-above-wrapper-area { color: rgba(233,213,255,.6) !important; }
+.gsc-above-wrapper-area { border-bottom: 1px solid var(--card-line) !important; }
 
-        .error-node {
-            color: var(--danger-text);
-            background-color: var(--danger-bg);
-            border: 1px solid var(--danger-border);
-            border-radius: 6px;
-            padding: 1rem;
-            font-family: var(--font-mono);
-            font-size: 0.9rem;
-        }
-#resultsContainer .title { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.2rem; }
-#resultsContainer .snippet { font-size: 0.875rem; color: var(--text-primary); margin-bottom: 1.5rem; }
-#resultsContainer .url { font-family: var(--font-mono); color: var(--text-secondary); font-size: 0.8rem; word-break: break-all; }
-#resultsContainer a { color: var(--text-link); text-decoration: none; }
-#resultsContainer a:hover { text-decoration: underline; }
-    </style>
+.gsc-imageResult, .gs-imageResult, .gs-image-box, .gsc-image-result {
+  overflow: hidden !important;
+  border-radius: 16px !important;
+}
+.gsc-imageResult img, .gs-image, .gs-image-box img, .gsc-image-result img {
+  border-radius: 16px !important;
+}
+
+.chat-view { display: none; }
+.chat-view.show { display: flex; flex-direction: column; gap: 14px; }
+.chat-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.chat-title {
+  color: var(--violet-300);
+  letter-spacing: .6px;
+  font-size: 14px;
+  text-shadow: 0 0 10px var(--glow);
+}
+.chat-log {
+  min-height: 320px;
+  max-height: 58vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  box-shadow: 0 0 28px rgba(124,58,237,.2);
+  text-align: left;
+}
+.bubble {
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  line-height: 1.55;
+  font-size: 15px;
+  word-wrap: break-word;
+  animation: fadeUp .35s ease both;
+}
+.bubble.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(168,85,247,.4);
+  white-space: pre-wrap;
+}
+.bubble.assistant {
+  align-self: flex-start;
+  background: rgba(40, 16, 66, .7);
+  border: 1px solid var(--card-line);
+}
+.chat-empty { color: rgba(233,213,255,.55); text-align: center; margin: auto; font-size: 15px; }
+.chat-form { display: flex; gap: 10px; align-items: flex-end; }
+.chat-input {
+  flex: 1;
+  min-height: 52px;
+  max-height: 160px;
+  resize: vertical;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(168,85,247,.45);
+  background: rgba(20,8,36,.65);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+  transition: box-shadow .3s ease, border-color .3s ease;
+}
+.chat-input:focus { border-color: #c084fc; box-shadow: 0 0 0 4px rgba(168,85,247,.25), 0 0 30px rgba(168,85,247,.45); }
+
+.iframe-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 36px 12px 40px;
+  overflow: visible;
+  animation: fadeUp .9s ease .4s both;
+}
+.buttons-grid { display: flex; flex-direction: column; gap: 16px; width: min(92vw, 400px); }
+.donate-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 60px;
+  border-radius: 18px;
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 17px;
+  transition: transform .25s ease, box-shadow .35s ease, filter .35s ease;
+}
+.donate-btn:hover { transform: translateY(-3px) scale(1.02); }
+.btn-yoomoney {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  box-shadow: 0 0 22px rgba(139,92,246,.6), 0 0 46px rgba(139,92,246,.25);
+}
+.btn-yoomoney:hover { box-shadow: 0 0 34px rgba(139,92,246,.9), 0 0 70px rgba(139,92,246,.4); }
+.btn-boosty {
+  background: linear-gradient(135deg, #ff8a3d, #f15f2c);
+  box-shadow: 0 0 22px rgba(241,95,44,.6), 0 0 46px rgba(241,95,44,.25);
+}
+.btn-boosty:hover { box-shadow: 0 0 34px rgba(241,95,44,.9), 0 0 70px rgba(241,95,44,.4); }
+.round-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  padding: 4px;
+  box-shadow: 0 0 12px rgba(255,255,255,.4);
+}
+.round-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a0b2e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  box-shadow: 0 0 12px rgba(255,255,255,.4);
+}
+
+.links {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: fadeUp 1s ease .6s both;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d8b4fe;
+  font-size: 15px;
+  position: relative;
+  padding: 2px 4px;
+  transition: color .25s ease, text-shadow .25s ease;
+}
+.links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg,#a855f7,#e879f9);
+  box-shadow: 0 0 8px var(--glow);
+  transition: width .35s ease;
+}
+.links a:hover { color: #fff; text-shadow: 0 0 12px var(--glow); }
+.links a:hover::after { width: 100%; }
+
+.metrika { margin-top: 18px; opacity: .7; transition: opacity .3s ease; }
+.metrika:hover { opacity: 1; }
+
+.lv-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 1, 10, .65);
+  backdrop-filter: blur(6px);
+  animation: fadeIn .3s ease both;
+}
+.lv-dialog {
+  width: min(92vw, 420px);
+  padding: 28px 26px 22px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% -20%, #3b1a6b, #12061f 70%);
+  border: 1px solid rgba(168, 85, 247, .45);
+  box-shadow: 0 0 40px rgba(168, 85, 247, .5);
+  color: var(--text);
+  text-align: center;
+  animation: pop .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.lv-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  background: linear-gradient(90deg, #c4a1ff, #e879f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lv-dialog p { margin: 0 0 16px; color: rgba(233,213,255,.85); line-height: 1.5; font-size: 15px; }
+.lv-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: rgba(233,213,255,.9);
+  cursor: pointer;
+}
+.lv-check input { accent-color: #a855f7; width: 16px; height: 16px; cursor: pointer; }
+.lv-actions { display: flex; gap: 12px; justify-content: center; }
+.lv-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .3s ease;
+}
+.lv-btn:hover { transform: scale(1.04); }
+.lv-yes {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  box-shadow: 0 0 22px rgba(168, 85, 247, .6);
+}
+.lv-no {
+  color: #e9d5ff;
+  background: transparent;
+  border: 1px solid rgba(232, 121, 249, .5);
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24">
+      <path d="M11 4.5l1.6 4.1 4.1 1.6-4.1 1.6L11 16l-1.6-4.2-4.1-1.6 4.1-1.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M18 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-9 9M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
 
-    <div class="container">
-        <header>
-            <h1>codesearch <span>3.0</span></h1>
-        </header>
+<div class="fireflies" id="fireflies" aria-hidden="true"></div>
 
-        <main>
-            <div class="search-area">
-                <input type="text" id="queryInput" class="search-input" placeholder="What the capital of France?" autocomplete="off">
-                <button type="button" id="searchButton" class="search-button">search</button>
-            </div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="top-group">
+      <button class="pill" type="button" data-lang="ru">ru</button>
+      <button class="pill" type="button" data-lang="en">en</button>
+    </div>
+    <div class="top-group">
+      <button class="pill pill-ai" type="button" id="openAi"><svg class="ic ic-sm"><use href="#i-ai"/></svg><span data-i18n="ai">ai</span></button>
+      <button class="pill" type="button" id="oldVersion"><svg class="ic ic-sm"><use href="#i-link"/></svg><span data-i18n="oldVersion">back to old version</span></button>
+    </div>
+  </div>
 
-            <div class="status-message" id="statusMessage"></div>
-
-            <div class="results-wrapper" id="resultsContainer"></div>
-        </main>
+  <div id="searchView" class="view-search">
+    <div class="brand">
+      <h1 class="logo">codesearch</h1>
+      <span class="version">3.0</span>
     </div>
 
-    <script>
-        const rawApiUrl = "https://script┼.google.┼com/macros/s/AKfycbwHqFYc11GwDE7tbp4yauHMbXbWzIrqThegywBn6zuHSkJkiXkihkxj3KkBNwz-GYNf/exec";
-        const cleanApiUrl = rawApiUrl.replace(/┼/g, ''); // жулик, не воруй
+    <form class="search-form" id="searchForm" autocomplete="off">
+      <input class="search-input" id="queryInput" type="text" data-i18n-ph="placeholder" placeholder="Search…" aria-label="Query">
+      <button class="btn-main" type="submit"><svg class="ic"><use href="#i-search"/></svg><span data-i18n="searchBtn">Search</span></button>
+    </form>
 
-        const searchButton = document.getElementById('searchButton');
-        const queryInput = document.getElementById('queryInput');
-        const statusMessage = document.getElementById('statusMessage');
-        const resultsContainer = document.getElementById('resultsContainer');
+    <div class="ai-card hidden" id="aiCard">
+      <div class="ai-head">
+        <span data-i18n="codecat">codecat1</span>
+        <span class="counter" id="aiCount"></span>
+      </div>
+      <div class="ai-status" id="aiStatus"></div>
+      <div class="answer" id="aiBody"></div>
+      <div class="ai-footer hidden" id="aiFooter">
+        <button class="btn-ghost" type="button" id="continueChat"><svg class="ic ic-sm"><use href="#i-arrow"/></svg><span data-i18n="continueChat">continue chat</span></button>
+      </div>
+    </div>
 
-        async function executeSearch() {
-            const query = queryInput.value.trim();
-            if (!query) return;
+    <div class="results-box" id="resultsBox">
+      <div class="gcse-searchresults-only" data-gname="main"></div>
+    </div>
 
-            resultsContainer.innerHTML = '';
-            statusMessage.style.display = 'block';
-            statusMessage.innerText = 'loading...';
+    <div class="gcse-searchresults-only" id="aiSearchHost" data-gname="ai"></div>
 
-            try {
-                const response = await fetch(`${cleanApiUrl}?q=${encodeURIComponent(query)}`);
-                
-                if (!response.ok) {
-                    throw new Error(`${response.status}`);
-                }
+    <div class="iframe-wrapper">
+      <div class="buttons-grid">
+        <a href="https://yoomoney.ru/to/4100119551388115/0???" target="_top" class="donate-btn btn-yoomoney">
+          <img src="ym.png" alt="ЮMoney" class="round-img">
+          <span data-i18n="sup1">Support me via YooMoney</span>
+        </a>
+        <a href="https://boosty.to/codedroider/donate?" target="_top" class="donate-btn btn-boosty">
+          <img src="bt.png" alt="Boosty" class="round-img">
+          <span data-i18n="sup2">and via Boosty</span>
+        </a>
+      </div>
+    </div>
 
-                const data = await response.json();
+    <nav class="links">
+      <a href="https://codedroider.github.io/codesearch/redirect"><svg class="ic ic-sm"><use href="#i-link"/></svg><span data-i18n="link1">create redirect link</span></a>
+      <a href="https://codedroider.github.io/"><svg class="ic ic-sm"><use href="#i-link"/></svg><span data-i18n="link2">author</span></a>
+      <a href="https://codedroider.github.io/codesearch/apinew.html"><svg class="ic ic-sm"><use href="#i-link"/></svg><span data-i18n="link4">add to your website</span></a>
+    </nav>
 
-                if (data.error) {
-                    showError(data.error);
-                    return;
-                }
+    <iframe class="metrika" src="https://codedroider.github.io/metrika"
+      style="width: 80px; height: 15px; border: 0; overflow: hidden; display: inline-block; vertical-align: middle;"
+      scrolling="no"
+      frameborder="0">
+    </iframe>
+  </div>
 
-                renderResults(data.b_content);
+  <div class="chat-view" id="chatView">
+    <div class="chat-head">
+      <button class="btn-ghost" type="button" id="backSearch"><svg class="ic ic-sm"><use href="#i-back"/></svg><span data-i18n="back">Back</span></button>
+      <span class="chat-title" data-i18n="ai">ai</span>
+      <span class="counter" id="chatCount"></span>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <form class="chat-form" id="chatForm">
+      <textarea class="chat-input" id="chatInput" rows="2" data-i18n-ph="chatPlaceholder" placeholder="Ask anything…" aria-label="Message"></textarea>
+      <button class="btn-main" type="submit"><svg class="ic"><use href="#i-send"/></svg><span data-i18n="send">Send</span></button>
+    </form>
+  </div>
+</div>
 
-            } catch (err) {
-                showError(err.message);
-            }
-        }
+<script>
+(function () {
+  const KILO = 'https://api.kilo.ai/api/gateway/chat/completions';
+  const MODEL = 'kilo-auto/free';
+  const LIMIT = 48;
+  const WINDOW = 60 * 60 * 1000;
+  const KEY = 'codesearch_ai_v3';
+  const LANG_KEY = 'codesearch_lang';
+  const AO = 'cs_always_old';
+  const AN = 'cs_always_new';
+  const SKIP = 'cs_skip_redirect';
+  const MIN_LEN = 12;
+  const MAX_SEARCH = 3;
+  const MAX_ROUNDS = 8;
+  const OLD_URL = 'https://codedroider.github.io/codesearch';
+  const TOKEN_RE = /<\|[^|>]*\|>/g;
+  const EXT = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts', html: 'html', css: 'css', python: 'py', py: 'py', json: 'json', java: 'java', kotlin: 'kt', c: 'c', cpp: 'cpp', bash: 'sh', sh: 'sh', sql: 'sql', xml: 'xml', php: 'php', go: 'go', rust: 'rs' };
+  const REMOVE = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'FORM', 'INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'SVG', 'MATH', 'BASE', 'FRAME', 'FRAMESET', 'TEMPLATE']);
+  const ALLOWED = new Set(['H1','H2','H3','H4','H5','H6','P','B','STRONG','I','EM','U','A','IMG','UL','OL','LI','BR','CODE','PRE','BLOCKQUOTE','TABLE','THEAD','TBODY','TR','TD','TH','SPAN','DIV','HR','SMALL','SUP','SUB','MARK','DEL','S','KBD']);
 
-        searchButton.addEventListener('click', executeSearch);
+  const I18N = {
+    ru: {
+      searchBtn: 'Искать', placeholder: 'Поиск…', chatPlaceholder: 'Спросите что-нибудь…',
+      back: 'Назад', oldVersion: 'старая версия', ai: 'ии', codecat: 'codecat1',
+      continueChat: 'продолжить чат', send: 'Отправить', copy: 'Копировать', copied: 'Скопировано', download: 'Скачать',
+      thinking: 'Думаю…', searching: 'Ищу: ', limit: 'Лимит: {n} ответов в час. Попробуйте примерно через {m} мин.',
+      failed: 'Ошибка запроса: ', empty: 'Пустой ответ.', counter: 'осталось {l} из {n}',
+      chatEmpty: 'Задайте вопрос codecat1', sup1: 'Поддержать через ЮMoney', sup2: 'и через Boosty',
+      link1: 'создать ссылку-перенаправление', link2: 'автор', link4: 'добавить на свой сайт'
+    },
+    en: {
+      searchBtn: 'Search', placeholder: 'Search…', chatPlaceholder: 'Ask anything…',
+      back: 'Back', oldVersion: 'back to old version', ai: 'ai', codecat: 'codecat1',
+      continueChat: 'continue chat', send: 'Send', copy: 'Copy', copied: 'Copied', download: 'Download',
+      thinking: 'Thinking…', searching: 'Searching: ', limit: 'Limit: {n} AI answers per hour. Try again in about {m} min.',
+      failed: 'Request failed: ', empty: 'Empty answer.', counter: '{l} of {n} left this hour',
+      chatEmpty: 'Ask codecat1 anything', sup1: 'Support me via YooMoney', sup2: 'and via Boosty',
+      link1: 'create redirect link', link2: 'author', link4: 'add to your website'
+    }
+  };
 
-        queryInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                executeSearch();
-            }
+  function detectLang() {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'ru' || saved === 'en') return saved;
+    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    return String(list[0] || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  }
+
+  let lang = detectLang();
+  let chatHistory = [];
+  let lastSearch = null;
+
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function tx(k, v) {
+    let s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+    if (v) for (const x in v) s = s.split('{' + x + '}').join(String(v[x]));
+    return s;
+  }
+  function icon(id, cls) { return '<svg class="ic ' + (cls || '') + '"><use href="#' + id + '"/></svg>'; }
+
+  function stamps() {
+    try {
+      const a = JSON.parse(localStorage.getItem(KEY) || '[]');
+      const now = Date.now();
+      return Array.isArray(a) ? a.filter(t => typeof t === 'number' && now - t < WINDOW) : [];
+    } catch { return []; }
+  }
+  function saveStamps(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} }
+  function limitState() {
+    const s = stamps();
+    return { s, left: Math.max(0, LIMIT - s.length), resetIn: s.length ? s[0] + WINDOW - Date.now() : 0 };
+  }
+  function consume() {
+    const st = limitState();
+    if (st.left <= 0) return { ok: false, mins: Math.max(1, Math.ceil(st.resetIn / 60000)) };
+    st.s.push(Date.now());
+    saveStamps(st.s);
+    refreshCounters();
+    return { ok: true };
+  }
+  function refreshCounters() {
+    const txt = tx('counter', { l: limitState().left, n: LIMIT });
+    $('aiCount').textContent = txt;
+    $('chatCount').textContent = txt;
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tx(e.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = tx(e.dataset.i18nPh); });
+    document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    refreshCounters();
+    if ($('chatView').classList.contains('show')) renderChatLog();
+  }
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch {}
+    applyLang();
+  }
+
+  function cseEl(name) {
+    return window.google && google.search && google.search.cse && google.search.cse.element &&
+      google.search.cse.element.getElement(name);
+  }
+  function runCse(name, q) {
+    let tries = 0;
+    const t = setInterval(() => {
+      const e = cseEl(name);
+      tries++;
+      if (e) { clearInterval(t); e.execute(q); }
+      else if (tries > 60) clearInterval(t);
+    }, 300);
+  }
+  function readAiHost() {
+    return [...document.querySelectorAll('#aiSearchHost .gsc-webResult')].map(n => ({
+      title: ((n.querySelector('.gs-title') || {}).textContent || '').trim(),
+      url: ((n.querySelector('.gs-visibleUrl, .gs-url') || {}).textContent || '').trim(),
+      snippet: ((n.querySelector('.gs-snippet') || {}).textContent || '').trim()
+    })).filter(r => r.title).slice(0, 5);
+  }
+  async function webSearch(q) {
+    const before = readAiHost().map(r => r.title).join('|');
+    runCse('ai', q);
+    for (let i = 0; i < 30; i++) {
+      await sleep(300);
+      const now = readAiHost();
+      if (now.length && now.map(r => r.title).join('|') !== before) return now;
+    }
+    return readAiHost();
+  }
+
+  function systemPrompt(where, query) {
+    const fallback = lang === 'ru' ? 'Russian' : 'English';
+    let place;
+    if (where === 'search') {
+      place = 'You are on the search results page of codesearch 3.0. The user searched for: "' + query + '". ' +
+        'Google results are already shown on the page below your answer, so do not repeat them; answer the question itself, briefly and precisely. ';
+    } else {
+      place = 'You are in the AI chat mode of codesearch 3.0, a full conversation with the user. Answer thoroughly and conversationally. ';
+    }
+    return 'Your name is codecat1. You are the AI of codesearch 3.0, a search website by codedroider (codedroider.github.io). ' +
+      'When asked who you are, say you are codecat1, the AI of codesearch 3.0. ' +
+      place +
+      'Reply in the language the user writes in; if unclear, reply in ' + fallback + '. ' +
+      'Give accurate, complete answers; do not cut them short without a reason. ' +
+      'Use Markdown: headings, bold, lists, tables, links, images when useful. Put all code in fenced code blocks with a language tag. ' +
+      'You can search the web. To search, write a separate line in exactly this form and nothing else in that message: SEARCH: your query. ' +
+      'You will then receive the results and can continue. You may search at most ' + MAX_SEARCH + ' times per question. ' +
+      'Never write tool-call syntax, special tokens or markup for searching; only the SEARCH: line. Never invent sources or links.';
+  }
+
+  async function callKilo(body) {
+    const r = await fetch(KILO, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) {
+      const err = new Error('HTTP ' + r.status);
+      err.status = r.status;
+      throw err;
+    }
+    return r.json();
+  }
+
+  function cleanText(s) {
+    return (s || '').replace(TOKEN_RE, '').trim();
+  }
+
+  function findQuery(raw, clean) {
+    const m = clean.match(/^\s*SEARCH:\s*(.+)$/im);
+    if (m) return m[1].replace(/["“”]/g, '').trim().slice(0, 200) || null;
+    const v = raw.match(/tool_arg:value\|>\s*"?([^"<|]+?)"?\s*<\|tool_arg:end/);
+    if (v && v[1].trim()) return v[1].trim().slice(0, 200);
+    return null;
+  }
+
+  async function askAI(history, opts) {
+    const msgs = [{ role: 'system', content: systemPrompt(opts.where, opts.query) }, ...history];
+    let searches = 0;
+    let limitNoticeSent = false;
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+      const canSearch = searches < MAX_SEARCH;
+      if (!canSearch && !limitNoticeSent) {
+        msgs.push({ role: 'user', content: 'The search limit is reached. Write the final answer now, without any SEARCH line.' });
+        limitNoticeSent = true;
+      }
+      const j = await callKilo({ model: MODEL, messages: msgs });
+      const raw = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+      const clean = cleanText(raw);
+      const q = canSearch ? findQuery(raw, clean) : null;
+      if (q) {
+        searches++;
+        msgs.push({ role: 'assistant', content: 'SEARCH: ' + q });
+        if (opts.onStatus) opts.onStatus(tx('searching') + q);
+        const res = await webSearch(q);
+        msgs.push({
+          role: 'user',
+          content: 'Search results for "' + q + '":\n' + (res.length ? JSON.stringify(res) : 'no results found')
         });
+        continue;
+      }
+      if (!clean) throw new Error(tx('empty'));
+      return clean;
+    }
+    throw new Error('no final answer');
+  }
 
-        function renderResults(bContent) {
-            if (!bContent) {
-                statusMessage.innerText = 'no matches found bruhhh';
-                return;
-            }
+  function extFor(l) { return EXT[(l || '').toLowerCase()] || 'txt'; }
 
-            statusMessage.style.display = 'none';
-            resultsContainer.innerHTML = bContent;
-        }
+  function codeBlock(language, code) {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    const bar = document.createElement('div');
+    bar.className = 'code-bar';
+    const name = document.createElement('span');
+    name.textContent = language || 'code';
+    const btns = document.createElement('div');
+    btns.className = 'code-btns';
 
-        function showError(message) {
-            statusMessage.style.display = 'none';
-            resultsContainer.innerHTML = `<div class="error-node">error brat ${escapeHtml(message)}</div>`;
-        }
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'code-btn';
+    copy.innerHTML = icon('i-copy', 'ic-sm') + '<span></span>';
+    copy.querySelector('span').textContent = tx('copy');
+    copy.onclick = () => {
+      const label = copy.querySelector('span');
+      const done = () => {
+        label.textContent = tx('copied');
+        setTimeout(() => { label.textContent = tx('copy'); }, 1500);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done);
+      else done();
+    };
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-    </script>
+    const dl = document.createElement('button');
+    dl.type = 'button';
+    dl.className = 'code-btn';
+    dl.innerHTML = icon('i-download', 'ic-sm') + '<span></span>';
+    dl.querySelector('span').textContent = tx('download');
+    dl.onclick = () => {
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'code.' + extFor(language);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    btns.append(copy, dl);
+    bar.append(name, btns);
+    const pre = document.createElement('pre');
+    pre.className = 'code-pre';
+    const c = document.createElement('code');
+    c.textContent = code;
+    pre.appendChild(c);
+    wrap.append(bar, pre);
+    return wrap;
+  }
+
+  function inlineMd(s) {
+    s = s.replace(/^### (.*)$/gm, '<h3>$1</h3>')
+         .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+         .replace(/^# (.*)$/gm, '<h1>$1</h1>')
+         .replace(/`([^`\n]+)`/g, (_, c) => '<code>' + c.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>')
+         .replace(/!\[([^\]\n]*)\]\((https:\/\/[^\s)]+)\)/g, '<img src="$2" alt="$1">')
+         .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+         .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+         .replace(/^[-*] (.*)$/gm, '<li>$1</li>');
+    s = s.replace(/((?:<li>[^\n]*<\/li>\n?)+)/g, '<ul>$1</ul>');
+    return s.split(/\n{2,}/).map(p => {
+      const t = p.trim();
+      if (!t) return '';
+      if (/^<(h[1-6]|ul|table|pre|blockquote|img|div)/i.test(t)) return t;
+      return '<p>' + t.replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+
+  function clean(node) {
+    for (const ch of [...node.childNodes]) {
+      if (ch.nodeType === 3) continue;
+      if (ch.nodeType !== 1) { ch.remove(); continue; }
+      if (REMOVE.has(ch.tagName)) { ch.remove(); continue; }
+      clean(ch);
+      if (!ALLOWED.has(ch.tagName)) { ch.replaceWith(...ch.childNodes); continue; }
+      for (const a of [...ch.attributes]) {
+        const n = a.name.toLowerCase();
+        const v = a.value.trim();
+        if (ch.tagName === 'A' && n === 'href' && /^https?:\/\//i.test(v)) continue;
+        if (ch.tagName === 'IMG' && n === 'src' && /^https:\/\//i.test(v)) continue;
+        if (ch.tagName === 'IMG' && n === 'alt') continue;
+        if ((ch.tagName === 'TD' || ch.tagName === 'TH') && (n === 'colspan' || n === 'rowspan')) continue;
+        ch.removeAttribute(a.name);
+      }
+      if (ch.tagName === 'A') { ch.target = '_blank'; ch.rel = 'noopener noreferrer'; }
+      if (ch.tagName === 'IMG') {
+        ch.loading = 'lazy';
+        ch.referrerPolicy = 'no-referrer';
+        ch.style.maxWidth = '100%';
+      }
+    }
+  }
+
+  function toFragment(html) {
+    const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+    clean(doc.body);
+    const f = document.createDocumentFragment();
+    while (doc.body.firstChild) f.appendChild(doc.body.firstChild);
+    return f;
+  }
+
+  function renderMarkdown(text) {
+    const frag = document.createDocumentFragment();
+    const re = /```([\w+#.-]*)[ \t]*\n?([\s\S]*?)```/g;
+    let last = 0, m;
+    const parts = [];
+    while ((m = re.exec(text))) {
+      parts.push({ code: false, v: text.slice(last, m.index) });
+      parts.push({ code: true, lang: m[1], v: m[2].replace(/\n$/, '') });
+      last = re.lastIndex;
+    }
+    parts.push({ code: false, v: text.slice(last) });
+    for (const p of parts) {
+      if (p.code) frag.appendChild(codeBlock(p.lang, p.v));
+      else if (p.v.trim()) frag.appendChild(toFragment(inlineMd(p.v)));
+    }
+    return frag;
+  }
+
+  function fillAnswer(node, text) {
+    node.replaceChildren(renderMarkdown(text));
+  }
+
+  function bubble(role, text) {
+    const b = document.createElement('div');
+    b.className = 'bubble ' + role;
+    if (role === 'user') b.textContent = text;
+    else fillAnswer(b, text);
+    return b;
+  }
+
+  function renderChatLog() {
+    const log = $('chatLog');
+    log.replaceChildren();
+    if (!chatHistory.length) {
+      const e = document.createElement('div');
+      e.className = 'chat-empty';
+      e.textContent = tx('chatEmpty');
+      log.appendChild(e);
+      return;
+    }
+    chatHistory.forEach(m => log.appendChild(bubble(m.role, m.content)));
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function showSearch() {
+    $('chatView').classList.remove('show');
+    $('searchView').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function showChat(initial) {
+    if (initial) chatHistory = initial.slice();
+    $('searchView').classList.add('hidden');
+    $('chatView').classList.add('show');
+    renderChatLog();
+    refreshCounters();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => $('chatInput').focus(), 50);
+  }
+
+  async function sendChat(text) {
+    chatHistory.push({ role: 'user', content: text });
+    const c = consume();
+    if (!c.ok) {
+      chatHistory.push({ role: 'assistant', content: tx('limit', { n: LIMIT, m: c.mins }) });
+      renderChatLog();
+      return;
+    }
+    renderChatLog();
+    const log = $('chatLog');
+    const pending = document.createElement('div');
+    pending.className = 'bubble assistant answer loading';
+    pending.textContent = tx('thinking');
+    log.appendChild(pending);
+    log.scrollTop = log.scrollHeight;
+    try {
+      const reply = await askAI(chatHistory, {
+        where: 'chat',
+        onStatus: s => { pending.textContent = s; }
+      });
+      chatHistory.push({ role: 'assistant', content: reply });
+    } catch (e) {
+      chatHistory.push({ role: 'assistant', content: tx('failed') + e.message });
+    }
+    renderChatLog();
+  }
+
+  async function runSearchAI(q) {
+    const body = $('aiBody');
+    $('aiCard').classList.remove('hidden');
+    $('aiFooter').classList.add('hidden');
+    $('aiStatus').textContent = '';
+    refreshCounters();
+    const c = consume();
+    if (!c.ok) {
+      body.classList.remove('loading');
+      body.textContent = tx('limit', { n: LIMIT, m: c.mins });
+      return;
+    }
+    body.classList.add('loading');
+    body.textContent = tx('thinking');
+    try {
+      const text = await askAI([{ role: 'user', content: q }], {
+        where: 'search',
+        query: q,
+        onStatus: s => { $('aiStatus').textContent = s; }
+      });
+      lastSearch = { q, text };
+      fillAnswer(body, text);
+      $('aiFooter').classList.remove('hidden');
+    } catch (e) {
+      body.textContent = tx('failed') + e.message;
+    } finally {
+      body.classList.remove('loading');
+      $('aiStatus').textContent = '';
+    }
+  }
+
+  function goOld() {
+    try { sessionStorage.setItem(SKIP, '1'); } catch {}
+    window.location.href = OLD_URL;
+  }
+
+  function leaveDialog() {
+    const ov = document.createElement('div');
+    ov.className = 'lv-overlay';
+    ov.innerHTML =
+      '<div class="lv-dialog" role="dialog" aria-modal="true">' +
+      '<h2>Switch to the old version?</h2>' +
+      '<p>The old version is still available. You can come back to this one at any time.</p>' +
+      '<label class="lv-check"><input type="checkbox" class="lv-always"> <span>i like to use old version always</span></label>' +
+      '<div class="lv-actions">' +
+      '<button class="lv-btn lv-no" type="button">No, stay here</button>' +
+      '<button class="lv-btn lv-yes" type="button">Yes, go</button>' +
+      '</div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('.lv-no').onclick = () => ov.remove();
+    ov.querySelector('.lv-yes').onclick = () => {
+      if (ov.querySelector('.lv-always').checked) {
+        try { localStorage.setItem(AO, '1'); localStorage.removeItem(AN); } catch {}
+      }
+      goOld();
+    };
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  }
+
+  $('oldVersion').addEventListener('click', () => {
+    let always = false;
+    try { always = localStorage.getItem(AO) === '1'; } catch {}
+    if (always) goOld();
+    else leaveDialog();
+  });
+
+  $('searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = $('queryInput').value.trim();
+    if (!q) return;
+    $('resultsBox').classList.add('show');
+    runCse('main', q);
+    if (q.length >= MIN_LEN) runSearchAI(q);
+    else $('aiCard').classList.add('hidden');
+  });
+
+  $('continueChat').addEventListener('click', () => {
+    if (!lastSearch) return;
+    showChat([{ role: 'user', content: lastSearch.q }, { role: 'assistant', content: lastSearch.text }]);
+  });
+
+  $('openAi').addEventListener('click', () => showChat(chatHistory));
+  $('backSearch').addEventListener('click', showSearch);
+
+  $('chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    sendChat(text);
+  });
+  $('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      $('chatForm').requestSubmit();
+    }
+  });
+
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  function isLight(c) {
+    const m = (c || '').match(/[\d.]+/g);
+    if (!m || m.length < 3) return false;
+    const a = m.length > 3 ? parseFloat(m[3]) : 1;
+    return a > 0.5 && parseFloat(m[0]) > 200 && parseFloat(m[1]) > 200 && parseFloat(m[2]) > 200;
+  }
+
+  function cleanCse() {
+    document.querySelectorAll(
+      '.gcsc-find-more-on-google-root, .gcsc-find-more-on-google, .gcsc-branding, [class*="gcsc-find-more"], ' +
+      '.gsc-richsnippet-showsnippet-label, .gsc-cursor-chevron, svg.gsc-cursor-chevron, ' +
+      '.gsc-cursor, .gsc-cursor-box'
+    ).forEach(n => n.remove());
+
+    const active = document.querySelector('#resultsBox .gsc-tabHeader.gsc-tabhActive');
+    const imageTab = !!active && /image|картин/i.test(active.textContent);
+    document.body.classList.toggle('tab-web', !imageTab);
+    if (!imageTab) {
+      document.querySelectorAll(
+        '.gsc-table-cell-thumbnail, .gsc-thumbnail-inside, .gsc-thumbnail-container, .gs-image-box, .gs-web-image-box, .gsc-richsnippet-image'
+      ).forEach(n => n.remove());
+    }
+
+    document.querySelectorAll('.gsc-webResult').forEach(n => {
+      n.style.border = '0';
+      n.style.borderTop = '0';
+      n.style.borderBottom = '0';
+      n.style.background = 'transparent';
+      n.style.boxShadow = 'none';
+    });
+
+    document.querySelectorAll('#resultsBox *, #aiSearchHost *').forEach(n => {
+      if (n.closest('.gs-result')) return;
+      const cs = getComputedStyle(n);
+      if (isLight(cs.backgroundColor)) n.style.setProperty('background', 'transparent', 'important');
+      if (parseFloat(cs.borderTopWidth) > 0 && isLight(cs.borderTopColor)) n.style.setProperty('border-top-color', 'transparent', 'important');
+      if (parseFloat(cs.borderBottomWidth) > 0 && isLight(cs.borderBottomColor)) n.style.setProperty('border-bottom-color', 'transparent', 'important');
+    });
+  }
+  cleanCse();
+  new MutationObserver(cleanCse).observe(document.body, { childList: true, subtree: true });
+  setInterval(cleanCse, 800);
+
+  document.querySelectorAll('.round-img').forEach(img => {
+    const fallback = () => {
+      const s = document.createElement('span');
+      s.className = 'round-fallback';
+      s.textContent = (img.alt || '?').charAt(0);
+      img.replaceWith(s);
+    };
+    img.addEventListener('error', fallback);
+    if (img.complete && img.naturalWidth === 0) fallback();
+  });
+
+  const ff = $('fireflies');
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement('span');
+    f.className = 'firefly';
+    const size = 2 + Math.random() * 3;
+    f.style.width = size + 'px';
+    f.style.height = size + 'px';
+    f.style.left = (Math.random() * 100) + '%';
+    f.style.top = (Math.random() * 100) + '%';
+    f.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    f.style.setProperty('--dy', (Math.random() * 160 - 80) + 'px');
+    f.style.animationDuration = (10 + Math.random() * 12) + 's, ' + (2 + Math.random() * 3) + 's';
+    f.style.animationDelay = (-Math.random() * 14) + 's, ' + (-Math.random() * 3) + 's';
+    ff.appendChild(f);
+  }
+
+  setLang(lang);
+})();
+</script>
 </body>
 </html>
